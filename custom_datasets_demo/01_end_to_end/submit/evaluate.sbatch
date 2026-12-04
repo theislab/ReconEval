@@ -38,6 +38,12 @@ declare -A nlscvi_checkpoints=(
     [128]='results/luca-demo/nlscVI/128/<run>/<checkpoint>'
 )
 
+## The loader reads the architecture from the run folder name (e.g. 100_[1024]_10_20261204).
+run_name() {
+    local relative=${2#"$1"/}
+    echo "${relative%%/*}"
+}
+
 ## Distributional metrics (R2, MSE, MMD, energy distance)
 for latent in 10 32 128; do
 
@@ -61,7 +67,7 @@ for latent in 10 32 128; do
         metric=_distributional \
         "metric.projector.load.path=[results/luca-demo/reference-pca/mean.zarr,results/luca-demo/reference-pca/pc_50.zarr]" \
         "model.load.path='${mlae_checkpoints[$latent]}'" \
-        "model.load.model_name=mlAE_$latent" \
+        "model.load.model_name='$(run_name "results/luca-demo/mlAE/$latent" "${mlae_checkpoints[$latent]}")'" \
         "output.save_path=results/luca-demo/mlAE/$latent/distributional.csv"
 
     ## nlscVI
@@ -72,7 +78,7 @@ for latent in 10 32 128; do
         metric=_distributional \
         "metric.projector.load.path=[results/luca-demo/reference-pca/mean.zarr,results/luca-demo/reference-pca/pc_50.zarr]" \
         "model.load.path='${nlscvi_checkpoints[$latent]}'" \
-        "model.load.model_name=nlscVI_$latent" \
+        "model.load.model_name='$(run_name "results/luca-demo/nlscVI/$latent" "${nlscvi_checkpoints[$latent]}")'" \
         "output.save_path=results/luca-demo/nlscVI/$latent/distributional.csv"
 done
 

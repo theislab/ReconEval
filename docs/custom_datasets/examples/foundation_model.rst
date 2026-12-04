@@ -136,7 +136,7 @@ Run from the repository root. Containers use the same paths as **Direct**.
              -v "$(realpath data):$(readlink data)" \
              -v "$(realpath checkpoints/pretrained):$(readlink checkpoints/pretrained)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n <reconeval-state | reconeval> [PYTHON COMMAND]
 
       - Temporary files use ``results/luca-demo/tmp``
@@ -149,7 +149,7 @@ Run from the repository root. Containers use the same paths as **Direct**.
       - ``<reconeval-state | reconeval>`` with ``reconeval-state`` for **SE** embedding
         extraction and ``reconeval`` for all other steps.
       - ``[PYTHON COMMAND]`` with the full command from the **Direct** tab of the relevant step
-      - ``reconeval:latest`` with the name and tag of your Docker image
+      - ``localhost/reconeval:all`` with your image name if it differs (``docker load -i reconeval-all.tar`` creates ``localhost/reconeval:all``)
 
 In a nutshell
 -------------
@@ -269,7 +269,7 @@ checkpoints:
              -v "$PWD:/work" \
              -v "$(realpath checkpoints/pretrained):$(readlink checkpoints/pretrained)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval \
              python experiments/02_foundation_model/codes/download_checkpoints.py \
                  --model all \
@@ -340,7 +340,7 @@ Run **SE** on all demo groups for decoder training and evaluation.
              -v "$(realpath data):$(readlink data)" \
              -v "$(realpath checkpoints/pretrained):$(readlink checkpoints/pretrained)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval-state [PYTHON COMMAND]
 
 **Outputs:** ``data/luca/demo/embeddings/SE/grouped.zarr``
@@ -407,7 +407,7 @@ Combine expression and embeddings into stores for decoder training and validatio
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/fm/SE/emb_combined/train.zarr``, ``val.zarr``
@@ -472,7 +472,7 @@ Train a one-layer **MLP** decoder.
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** decoder checkpoints in ``results/luca-demo/fm/SE/MLP/``
@@ -549,7 +549,7 @@ Reconstruct held-out expression and compute distributional metrics.
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/fm/<model>/distributional.csv``
@@ -595,7 +595,7 @@ After evaluating all seven models (the Slurm scripts run all of them; the
              -v "$PWD:/work" \
              -v "$(realpath results):$(realpath results)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/fm/summary.csv``

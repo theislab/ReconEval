@@ -118,7 +118,7 @@ Run from the repository root. Containers use the same paths as **Direct**.
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
       - Temporary files use ``results/luca-demo/tmp``
@@ -128,7 +128,7 @@ Run from the repository root. Containers use the same paths as **Direct**.
       Replace:
        
       - ``[PYTHON COMMAND]`` with the full command from the **Direct** tab of the relevant step
-      - ``reconeval:latest`` with the name and tag of your Docker image
+      - ``localhost/reconeval:all`` with your image name if it differs (``docker load -i reconeval-all.tar`` creates ``localhost/reconeval:all``)
 
 In a nutshell
 -------------
@@ -267,7 +267,7 @@ The commands below prepare the LuCA demo and save the output to ``data/luca/demo
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 To use your own dataset, see :doc:`Data preparation <../dataset_preparation>` details. 
@@ -320,7 +320,7 @@ and ``expression.zarr`` to ``expression.h5ad`` for reference **PCA**:
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(realpath data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 1. Train
@@ -388,7 +388,7 @@ The ``[PYTHON COMMAND]`` example below shows one model; the Slurm script sweeps 
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/<model>/<latent>/``, for example
@@ -459,7 +459,7 @@ Temporary files are stored in ``pca-work`` under ``weights.dir``.
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/reference-pca/mean.zarr``, ``pc_50.zarr``
@@ -531,7 +531,7 @@ Reconstruct held-out expression and compute distributional metrics for **PCA**,
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/<model>/<latent>/distributional.csv``
@@ -586,7 +586,7 @@ and **VAE**:
              -v "$PWD:/work" \
              -v "$(realpath results):$(realpath results)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Output:** ``results/luca-demo/plots/scaling_latent_distributional.svg``.
@@ -660,7 +660,7 @@ Use the same checkpoint file as in evaluation.
              -v "$(realpath results):$(realpath results)" \
              -v "$(realpath data):$(readlink data)" \
              -w /work \
-             reconeval:latest \
+             localhost/reconeval:all \
              -n reconeval [PYTHON COMMAND]
 
 **Outputs:** ``results/luca-demo/embeddings/<model>/<latent>.zarr``
