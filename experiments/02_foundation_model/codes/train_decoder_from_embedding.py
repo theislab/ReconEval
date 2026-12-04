@@ -175,13 +175,12 @@ def main():
     (args.out / "config.yaml").write_text(_config_yaml(args, gene_dim))
 
     # --- train ---
-    # Sanitise the metric name in the filename template: Lightning treats a
-    # literal "/" inside `filename` as a subdirectory separator, which both
-    # nests every ckpt under a stray `val/` dir and breaks flat `out/*.ckpt`
-    # globbing. Use `val_loss_epoch` — Lightning replaces the slashed metric.
+    # Keep auto_insert_metric_name=False: it would write the literal "val/"
+    # into the filename, which Lightning treats as a subdirectory. Placeholders
+    # must use the logged metric name; unknown names are formatted as 0.
     ckpt_cb = ModelCheckpoint(
         monitor="val/loss_epoch",
-        filename="{epoch:02d}-val_loss_epoch={val_loss_epoch:.4f}",
+        filename="{epoch:02d}-val_loss_epoch={val/loss_epoch:.4f}",
         auto_insert_metric_name=False,
         dirpath=str(args.out),
         save_top_k=1,
