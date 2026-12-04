@@ -40,20 +40,24 @@ def main(cfg: DictConfig) -> None:
         model.load(cfg.model.load.path, map_location=running_device)
         print(f"Loaded model from {cfg.model.load.path} using direct instantiation")
 
-    # patch for old mlae models — only when the model actually uses a modeled
-    # library size (has `l_encoder`). Plain AE/olAE/scVI/nlscVI have no l_encoder
-    # and would crash with AttributeError if we patched them.
-    import types
-    if hasattr(model.module, "l_encoder"):
+    # Restrict the historical forward adaptation to legacy mlAE checkpoints.
+    # Fresh models retain their own implementation; PCA has no Torch module.
+    module = getattr(model, "module", None)
+    if (
+        cfg.get("legacy_mlae_forward", True)
+        and cfg.model.meta.name == "mlAE"
+        and getattr(module, "l_encoder", None) is not None
+    ):
+        import types
+
         def patched_forward_modeled(self, x):
             z = self.encoder(x)
             library_size = self.l_encoder(x)
             return self.decoder(z, library_size)
-        model.module._forward_modeled = types.MethodType(patched_forward_modeled, model.module)
-        model.module.forward_fn = model.module._forward_modeled
-        print("Patched model's modeled lib forward function for compatibility.")
-    else:
-        print("No l_encoder on model — using default forward_fn (no patch).")
+
+        module._forward_modeled = types.MethodType(patched_forward_modeled, module)
+        module.forward_fn = module._forward_modeled
+        print("Using legacy mlAE modeled-library forward implementation.")
 
     save_path = cfg.output.save_path
     print('save path:', save_path)
